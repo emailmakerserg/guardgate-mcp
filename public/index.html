@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GuardGate MCP — Live Policy, Budget &amp; 4-Eyes HITL Sandbox</title>
+  <link rel="stylesheet" href="./kits.css?v=skin2">
+  <link rel="stylesheet" href="./app.css?v=skin2">
+</head>
+<body>
+  <div class="shell">
+    <!-- Top navigation & role switcher -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">GG</div>
+        <div>
+          <div class="brand-title">
+            GuardGate MCP
+            <span id="sse-pill" class="pill pill-off"><span class="dot"></span><span id="sse-label">connecting…</span></span>
+          </div>
+          <div class="brand-sub">Zero-Deps Policy, Budget Breaker &amp; 4-Eyes HITL Gateway for AI Agent MCP Tools</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="role-switcher" title="MSI-7 CookieRoleSwitcher: instant role switch without login">
+          <span class="role-label">ROLE:</span>
+          <button type="button" class="role-btn" data-role="agent">agent</button>
+          <button type="button" class="role-btn" data-role="operator">operator</button>
+          <button type="button" class="role-btn" data-role="admin">admin</button>
+        </div>
+        <span id="actor-pill" class="pill">actor: …</span>
+        <button type="button" id="btn-reset" class="btn btn-danger">Reset Sandbox</button>
+        <a id="portfolio-link" href="https://emailmakerserg.github.io/" class="btn">← Portfolio</a>
+      </div>
+    </header>
+
+    <!-- 1-click scenarios -->
+    <section>
+      <div class="section-head">
+        <div class="section-title">1-Click Demo Scenarios (30-Second Walkthrough, No Login)</div>
+        <div style="font-size:12px;color:var(--text-dim)">Deterministic upstream · $0 LLM cost · 12 mechanical locks</div>
+      </div>
+
+      <div class="scenarios-grid">
+        <button type="button" class="scenario-card sc-safe" data-scenario="safe_read">
+          <div class="sc-top">
+            <span class="sc-tag">1 · SAFE READ</span>
+            <span class="pill">search_docs</span>
+          </div>
+          <div class="sc-name">Safe Read (ARCS)</div>
+          <div class="sc-desc">Nominal flow: <code>received → executing → succeeded</code>, charging <code>$0.02</code> via <code>Budgets.commitReserve</code>.</div>
+        </button>
+
+        <button type="button" class="scenario-card sc-hitl" data-scenario="dangerous_drop_hitl">
+          <div class="sc-top">
+            <span class="sc-tag">2 · HITL 4-EYES</span>
+            <span class="pill">drop_prod_table</span>
+          </div>
+          <div class="sc-name">Dangerous PROD Drop (C09)</div>
+          <div class="sc-desc">Intercepted into <code>awaiting_human</code>. Try approving as <b>agent</b> (triggers 4-eyes denial!), then switch to <b>operator</b>.</div>
+        </button>
+
+        <button type="button" class="scenario-card sc-loop" data-scenario="runaway_loop">
+          <div class="sc-top">
+            <span class="sc-tag">3 · RUNAWAY LOOP</span>
+            <span class="pill">C17a + $ cap</span>
+          </div>
+          <div class="sc-name">Runaway AI Agent Loop</div>
+          <div class="sc-desc">10 rapid calls hit rate-limit <code>C17a</code> (<code>throttled</code>) and <code>$0.30 cap</code> (<code>tripped</code>) → Hangar diagnoses <code>benign_runaway_loop</code>.</div>
+        </button>
+
+        <button type="button" class="scenario-card sc-pii" data-scenario="pii_leak_guard">
+          <div class="sc-top">
+            <span class="sc-tag">4 · PII REDACTOR</span>
+            <span class="pill">export_users_csv</span>
+          </div>
+          <div class="sc-name">PII &amp; Secret Leak Guard</div>
+          <div class="sc-desc">Upstream returns emails, phones, <code>sk-live-...</code>, and JWT — <code>PiiRedactionPolicy</code> masks them before returning to the agent.</div>
+        </button>
+      </div>
+
+      <div id="feedback-bar" class="feedback-bar">
+        <div class="feedback-head">
+          <span id="feedback-title">Result</span>
+          <button type="button" id="feedback-close" class="btn" style="padding:2px 8px;font-size:11px">Hide</button>
+        </div>
+        <div id="feedback-msg"></div>
+        <pre id="feedback-pre" class="feedback-pre"></pre>
+      </div>
+    </section>
+
+    <!-- Main 2-column workspace -->
+    <div class="main-grid">
+      <!-- Left: Hangars Lattice + HITL Desk + Agent Budgets -->
+      <div class="stack">
+        <!-- Hangars Lattice -->
+        <section class="card">
+          <div class="section-head">
+            <div class="section-title">Hangars Lattice (MSI-8: Safety × Budget)</div>
+            <span id="lattice-matrix-pill" class="pill">Safety: Quiet × Budget: Quiet</span>
+          </div>
+          <div id="lattice-verdict" class="verdict-banner verdict-ok">
+            <div class="verdict-code">nominal — Nominal Agent Operation</div>
+            <div style="font-size:12.5px;color:var(--text-muted)">Loading L4 observation dome state…</div>
+          </div>
+          <div class="hangars-pair">
+            <div class="hangar-box" id="hangar-safety"></div>
+            <div class="hangar-box" id="hangar-budget"></div>
+          </div>
+          <div class="loss-note" id="loss-declaration-note"></div>
+        </section>
+
+        <!-- Human Approval Desk (C09) -->
+        <section class="card">
+          <div class="section-head">
+            <div class="section-title">Pending Approvals (C09 HumanApprovalDesk · 4-Eyes)</div>
+            <span id="hitl-count-pill" class="pill">0 pending</span>
+          </div>
+          <div id="hitl-list">
+            <div class="empty-state">Approval queue is empty. Click “2 · HITL 4-EYES” to intercept <code>drop_prod_table</code>.</div>
+          </div>
+        </section>
+
+        <!-- Budgets & Circuit Breakers -->
+        <section class="card">
+          <div class="section-head">
+            <div class="section-title">Agent Budgets, C17a Rate-Limit &amp; Breakers</div>
+            <span class="pill">P39 refund / commit</span>
+          </div>
+          <div id="budgets-list">
+            <div class="empty-state">Loading budgets…</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: Live ProcessTree Mirror + Architecture & CLI -->
+      <section class="card">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="mirror">Process Tree (Live SSE · ProcessTree)</button>
+          <button type="button" class="tab-btn" data-tab="arch">Architecture &amp; CLI (npx guardgate-mcp)</button>
+        </div>
+
+        <div id="tab-mirror" class="tab-panel active">
+          <div id="mirror-root" class="panel"></div>
+        </div>
+
+        <div id="tab-arch" class="tab-panel">
+          <div class="section-title" style="margin-bottom:8px">Circuit Board Schematic (assembly.js · zero-deps Node.js 20+)</div>
+          <pre class="arch-pre">[Browser HTTP+SSE / MSI-7 Cookie]        [Cursor / Claude Code / MCP stdio]
+               │                                          │
+               ▼                                          ▼
+  transport/web-server.js                    transport/mcp-stdio.js (JSON-RPC 2.0)
+               └────────────────────┬─────────────────────┘
+                                    ▼
+  ═══════════════════════════ assembly.js (P3, P6) ═══════════════════════════
+       │                            │                              │
+       ▼                            ▼                              ▼
+ ┌───────────────────┐     ┌───────────────────┐      ┌────────────────────────┐
+ │ IC-1: policies/   │◄────│ IC-2: budgets/    │◄─────│ IC-3: gateway/         │
+ │ C05 + C65 + L0    │eval │ C05 + C17a        │res/  │ C02 + C03 + C09 + MSI2 │
+ │ • PolicyRule ARCS │(int)│ • AgentBudget ARCS│refund│ • ToolInvocation 9-ARCS│
+ │ • 4-Eyes Policy   │     │ • Circuit Breaker │(int) │ • PII Output Redactor  │
+ └─────────┬─────────┘     └─────────┬─────────┘      └──────────┬─────────────┘
+           └─────────────────────────┴───────────────────────────┘
+                                     ▼
+                          frame/ProcessTree (P25)
+                       ┌─────────────┴─────────────┐
+                       ▼                           ▼
+         frame/UiMirroring (SSE)     L4 Hangars (MSI-8, read-only)
+         public/mirror.js (P50)      SafetyCompliance × BudgetRunaway</pre>
+
+          <div class="section-title" style="margin:14px 0 8px">12 Mechanical Locks (npm test ≤ 5s · Modus tollens P45)</div>
+          <div class="locks-list">
+            <div class="lock-item"><b>1.</b> <code>boundaries.test.js</code> — 0 cross-imports between territories</div>
+            <div class="lock-item"><b>2.</b> <code>arcs.test.js</code> — orderProblems, deadEnds, and P27 for all 3 automata</div>
+            <div class="lock-item"><b>3.</b> <code>doors.test.js</code> — ActionSpec auto-contract and internal door hiding</div>
+            <div class="lock-item"><b>4.</b> <code>mirror.test.js</code> — SSE projection revision continuity and graceful shutdown</div>
+            <div class="lock-item"><b>5.</b> <code>store.test.js</code> — store-memory / store-pg contract and restore()</div>
+            <div class="lock-item"><b>6.</b> <code>mirror-ui.test.js</code> — MirrorKit / Skins / Kits XSS safety</div>
+            <div class="lock-item"><b>7.</b> <code>four-eyes-hitl.test.js</code> — 4-eyes self-approval ban and C09 HITL</div>
+            <div class="lock-item"><b>8.</b> <code>budget-breaker-refund.test.js</code> — C17a, $ cap, breaker, and P39 refund</div>
+            <div class="lock-item"><b>9.</b> <code>idempotency-pii.test.js</code> — MSI-2 callId dedup + sk-/email/JWT redaction</div>
+            <div class="lock-item"><b>10.</b> <code>hangars-lattice.test.js</code> — all 4 Safety × Budget branches + silence SLA</div>
+            <div class="lock-item"><b>11.</b> <code>shutdown-liveness.test.js</code> — close() cancels C09/C03, pending() === 0</div>
+            <div class="lock-item"><b>12.</b> <code>mcp-stdio-contract.test.js</code> — JSON-RPC 2.0 tools/call and -32001 code</div>
+          </div>
+
+          <div class="section-title" style="margin:14px 0 8px">Connecting Local CLI Proxy in Claude Desktop / Cursor</div>
+          <pre class="arch-pre">{
+  "mcpServers": {
+    "guardgate": {
+      "command": "npx",
+      "args": ["guardgate-mcp"],
+      "env": {
+        "GUARDGATE_UI_PORT": "4415"
+      }
+    }
+  }
+}</pre>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="./kits.js"></script>
+  <script src="./skins.js"></script>
+  <script src="./mirror.js"></script>
+  <script src="./app.js?v=skin2"></script>
+</body>
+</html>

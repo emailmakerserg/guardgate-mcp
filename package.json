@@ -1,0 +1,22 @@
+{
+  "name": "guardgate-mcp",
+  "version": "1.0.0",
+  "description": "Deterministic Policy, Budget & 4-Eyes HITL Gateway for AI Agent MCP Tools (Live Sandbox + Local stdio CLI)",
+  "main": "main.js",
+  "bin": {
+    "guardgate-mcp": "./cli.js"
+  },
+  "imports": {
+    "#frame/*": "./frame/*.js"
+  },
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node main.js",
+    "cli": "node cli.js",
+    "test": "node --test test/*.test.js",
+    "sync:check": "node tools/sync-frame.js --check"
+  }
+}
